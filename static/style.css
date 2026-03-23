@@ -1,0 +1,159 @@
+body{
+
+margin:0;
+padding:0;
+font-family: Arial, Helvetica, sans-serif;
+
+background:
+linear-gradient(
+rgba(0,0,0,0.6),
+rgba(0,0,0,0.6)
+),
+url("/static/images/background.jpg");
+
+background-size:cover;
+background-position:center;
+background-attachment:fixed;
+
+color:white;
+
+}
+
+.main-container{
+margin-top:100px;
+}
+
+/* Navbar */
+
+.navbar{
+background:rgba(0,0,0,0.8);
+padding: 5px 15px !important;   /* reduces height */
+min-height: 50px;
+}
+
+/* Cards */
+
+.card{
+
+border-radius:15px;
+overflow:hidden;
+
+background:rgba(255,255,255,0.95);
+
+color:black;
+
+transition:0.3s;
+
+}
+
+.card:hover{
+
+transform:translateY(-10px);
+
+box-shadow:0 10px 30px rgba(0,0,0,0.5);
+
+}
+
+/* Vehicle Images */
+
+.card img{
+
+height:220px;
+
+object-fit:cover;
+
+}
+
+/* Hero Section */
+
+.hero{
+
+height:80vh;
+
+display:flex;
+
+flex-direction:column;
+
+justify-content:center;
+
+align-items:center;
+
+text-align:center;
+
+}
+
+/* Buttons */
+
+.btn-primary{
+
+background:#ff4b2b;
+
+border:none;
+
+}
+
+.btn-primary:hover{
+
+background:#ff2e00;
+
+}
+.navbar img {
+    object-fit: cover;
+}
+
+.dropdown-menu {
+    border-radius:10px;
+    padding:10px;
+}
+
+.dropdown-item {
+    text-align:center;
+}
+
+.navbar-brand span {
+    color:white;
+    font-size:20px;
+}
+.form-control {
+    border-radius:10px;
+    background:#f1f1f1;
+    border:none;
+}
+
+.btn-dark {
+    border-radius:10px;
+    font-weight:bold;
+}
+
+.btn-light {
+    border-radius:10px;
+    background:#eee;
+    border:none;
+}
+/* Brand text */
+.brand-text {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+/* Car icon */
+.car-icon {
+    height: 55px;   /* increase size */
+    width: auto;
+    filter: brightness(0) invert(1);
+}
+.navbar-brand {
+    display: flex;
+    align-items: center;
+}
+
+/* Hover animation */
+.navbar-brand:hover .car-icon {
+    transform: translateX(6px) scale(1.1);
+}
+
+/* Optional glow effect */
+.navbar-brand:hover .brand-text {
+    color: #ffffff;
+    text-shadow: 0px 0px 8px rgba(255,255,255,0.6);
+}

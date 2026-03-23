@@ -1,0 +1,60 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<div class="d-flex justify-content-center align-items-center" style="height:90vh;">
+
+<div style="width:400px;">
+
+<h2 class="mb-4 fw-bold">
+Create your account
+</h2>
+
+<form method="POST">
+
+<input type="text" name="username"
+       class="form-control mb-3 p-3"
+       placeholder="Enter username"
+       required>
+
+<input type="email" name="email"
+       class="form-control mb-3 p-3"
+       placeholder="Enter email"
+       required>
+
+<div class="position-relative mb-3">
+
+<input type="password" name="password" id="password"
+       class="form-control p-3"
+       placeholder="Enter password"
+       required>
+
+<span onclick="togglePassword()"
+      style="position:absolute; right:15px; top:15px; cursor:pointer;">
+👁
+</span>
+
+</div>
+
+<button class="btn btn-dark w-100 p-3 mb-3">
+Register
+</button>
+
+</form>
+
+<div class="text-center">
+<a href="/login">Already have an account? Login</a>
+</div>
+
+</div>
+
+</div>
+
+<script>
+function togglePassword() {
+    var pass = document.getElementById("password");
+    pass.type = pass.type === "password" ? "text" : "password";
+}
+</script>
+
+{% endblock %}

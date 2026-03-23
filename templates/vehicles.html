@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+
+{% block content %}
+
+<h2 class="text-center mb-4">Available Vehicles</h2>
+
+<div class="row">
+
+{% for v in vehicles %}
+
+<div class="col-md-4 mb-4">
+
+<div class="card shadow">
+
+{% if v.name == "Honda City" %}
+<img src="/static/images/honda_city.jpg">
+{% elif v.name == "Hyundai Creta" %}
+<img src="/static/images/creta.jpg">
+{% elif v.name == "Royal Enfield" %}
+<img src="/static/images/royal_enfield.jpg">
+{% elif v.name == "Yamaha R15" %}
+<img src="/static/images/r15.jpg">
+{% endif %}
+
+<div class="card-body">
+
+<h5 class="card-title">{{v.name}}</h5>
+
+<p>
+
+Type: {{v.type}} <br>
+Price: ₹{{v.price_per_day}} / day
+
+</p>
+
+<a href="/book/{{v.id}}" class="btn btn-primary w-100">
+Book Now
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+{% endblock %}
