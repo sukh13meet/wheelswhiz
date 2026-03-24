@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="page-title">Manage Users</h1>
+
+{% if not users %}
+<p class="empty-state text-white-50">No users found.</p>
+{% else %}
+<div class="table-wrap">
+<div class="table-responsive">
+<table class="table table-hover table-bordered align-middle mb-0">
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Username</th>
+<th scope="col">Email</th>
+<th scope="col">Role</th>
+</tr>
+</thead>
+<tbody>
+{% for user in users %}
+<tr>
+<td>{{ user.id }}</td>
+<td>{{ user.username }}</td>
+<td class="text-break">{{ user.email }}</td>
+<td><span class="badge rounded-pill {% if user.role == 'admin' %}text-bg-danger{% else %}text-bg-primary{% endif %}">{{ user.role }}</span></td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+{% endif %}
+{% endblock %}

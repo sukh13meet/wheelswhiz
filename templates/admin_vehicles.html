@@ -1,0 +1,69 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="page-title">Manage Vehicles</h1>
+
+<div class="card shadow-sm mb-4">
+<div class="card-body">
+<h2 class="h5 mb-3">Add Vehicle</h2>
+<form method="POST" class="row g-2 align-items-end">
+<div class="col-12 col-md-5">
+<label class="form-label small text-muted mb-1 d-block" for="addName">Name</label>
+<input type="text" class="form-control" name="name" id="addName" placeholder="Vehicle name" required>
+</div>
+<div class="col-12 col-sm-6 col-md-3">
+<label class="form-label small text-muted mb-1 d-block" for="addType">Type</label>
+<select class="form-select" name="type" id="addType" required>
+<option value="car">Car</option>
+<option value="bike">Bike</option>
+</select>
+</div>
+<div class="col-12 col-sm-6 col-md-2">
+<label class="form-label small text-muted mb-1 d-block" for="addPrice">Price / day</label>
+<input type="number" class="form-control" name="price_per_day" id="addPrice" placeholder="₹" min="1" step="1" required>
+</div>
+<div class="col-12 col-md-2 d-grid">
+<button type="submit" class="btn btn-dark">Add</button>
+</div>
+</form>
+</div>
+</div>
+
+{% if not vehicles %}
+<p class="empty-state text-white-50">No vehicles yet. Add one above.</p>
+{% else %}
+<div class="table-wrap">
+<div class="table-responsive">
+<table class="table table-hover table-bordered align-middle mb-0">
+<thead>
+<tr>
+<th scope="col">ID</th>
+<th scope="col">Name</th>
+<th scope="col">Type</th>
+<th scope="col">Price/Day</th>
+<th scope="col" class="text-end">Actions</th>
+</tr>
+</thead>
+<tbody>
+{% for vehicle in vehicles %}
+<tr>
+<td>{{ vehicle.id }}</td>
+<td>{{ vehicle.name }}</td>
+<td><span class="text-capitalize">{{ vehicle.type }}</span></td>
+<td>₹{{ vehicle.price_per_day }}</td>
+<td class="text-end">
+<div class="d-flex flex-wrap gap-2 justify-content-end">
+<a href="/admin/vehicles/edit/{{ vehicle.id }}" class="btn btn-sm btn-primary">Edit</a>
+<form method="POST" action="/admin/vehicles/delete/{{ vehicle.id }}" class="d-inline">
+<button type="submit" class="btn btn-sm btn-danger">Delete</button>
+</form>
+</div>
+</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,60 +1,34 @@
 {% extends "layout.html" %}
 
 {% block content %}
+<div class="auth-shell">
+<div class="auth-card">
+<h2 class="mb-4">Create your account</h2>
+<form method="POST" novalidate>
+<label class="form-label visually-hidden" for="regUsername">Username</label>
+<input type="text" name="username" id="regUsername" class="form-control mb-3 py-3" placeholder="Username" autocomplete="username" required>
 
-<div class="d-flex justify-content-center align-items-center" style="height:90vh;">
+<label class="form-label visually-hidden" for="regEmail">Email</label>
+<input type="email" name="email" id="regEmail" class="form-control mb-3 py-3" placeholder="Email" autocomplete="email" required>
 
-<div style="width:400px;">
-
-<h2 class="mb-4 fw-bold">
-Create your account
-</h2>
-
-<form method="POST">
-
-<input type="text" name="username"
-       class="form-control mb-3 p-3"
-       placeholder="Enter username"
-       required>
-
-<input type="email" name="email"
-       class="form-control mb-3 p-3"
-       placeholder="Enter email"
-       required>
-
+<label class="form-label visually-hidden" for="password">Password</label>
 <div class="position-relative mb-3">
-
-<input type="password" name="password" id="password"
-       class="form-control p-3"
-       placeholder="Enter password"
-       required>
-
-<span onclick="togglePassword()"
-      style="position:absolute; right:15px; top:15px; cursor:pointer;">
-👁
-</span>
-
+<input type="password" name="password" id="password" class="form-control py-3 pe-5" placeholder="Password" autocomplete="new-password" required>
+<button type="button" class="toggle-pw" onclick="togglePassword()" aria-label="Show or hide password">Show</button>
 </div>
 
-<button class="btn btn-dark w-100 p-3 mb-3">
-Register
-</button>
-
+<button type="submit" class="btn btn-dark w-100 py-3 mb-3">Register</button>
 </form>
-
-<div class="text-center">
+<p class="text-center mb-0 small">
 <a href="/login">Already have an account? Login</a>
+</p>
 </div>
-
-</div>
-
 </div>
 
 <script>
 function togglePassword() {
-    var pass = document.getElementById("password");
-    pass.type = pass.type === "password" ? "text" : "password";
+  var pass = document.getElementById("password");
+  pass.type = pass.type === "password" ? "text" : "password";
 }
 </script>
-
 {% endblock %}

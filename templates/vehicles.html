@@ -1,50 +1,54 @@
 {% extends "layout.html" %}
 
 {% block content %}
+<h1 class="page-title">Available Vehicles</h1>
 
-<h2 class="text-center mb-4">Available Vehicles</h2>
+<div class="d-flex justify-content-center filter-pills mb-4">
+<a href="/vehicles" class="btn btn-filter {% if not selected_type %}active{% endif %}">All</a>
+<a href="/vehicles?type=car" class="btn btn-filter {% if selected_type == 'car' %}active{% endif %}">Cars</a>
+<a href="/vehicles?type=bike" class="btn btn-filter {% if selected_type == 'bike' %}active{% endif %}">Bikes</a>
+</div>
 
-<div class="row">
-
+{% if not vehicles %}
+<div class="empty-state card p-4 mx-auto" style="max-width: 28rem; background: rgba(255,255,255,0.12); color: #fff;">
+<p class="mb-0">No vehicles match this filter right now.</p>
+</div>
+{% else %}
+<div class="row g-4 justify-content-center">
 {% for v in vehicles %}
-
-<div class="col-md-4 mb-4">
-
-<div class="card shadow">
-
+<div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+<div class="card h-100 shadow">
 {% if v.name == "Honda City" %}
-<img src="/static/images/honda_city.jpg">
+<img class="card-img-top" src="/static/images/honda_city.jpg" alt="{{ v.name }}">
 {% elif v.name == "Hyundai Creta" %}
-<img src="/static/images/creta.jpg">
+<img class="card-img-top" src="/static/images/creta.jpg" alt="{{ v.name }}">
 {% elif v.name == "Royal Enfield" %}
-<img src="/static/images/royal_enfield.jpg">
+<img class="card-img-top" src="/static/images/royal_enfield.jpg" alt="{{ v.name }}">
 {% elif v.name == "Yamaha R15" %}
-<img src="/static/images/r15.jpg">
+<img class="card-img-top" src="/static/images/r15.jpg" alt="{{ v.name }}">
+{% else %}
+<div class="card-img-top bg-secondary d-flex align-items-center justify-content-center text-white-50 small" style="min-height: 180px;">
+No image
+</div>
 {% endif %}
-
-<div class="card-body">
-
-<h5 class="card-title">{{v.name}}</h5>
-
-<p>
-
-Type: {{v.type}} <br>
-Price: ₹{{v.price_per_day}} / day
-
+<div class="card-body d-flex flex-column">
+<h2 class="card-title h5">{{ v.name }}</h2>
+<p class="card-text small text-secondary mb-3 flex-grow-1">
+<span class="text-capitalize">{{ v.type }}</span><br>
+<strong class="text-dark">₹{{ v.price_per_day }}</strong> / day
 </p>
-
-<a href="/book/{{v.id}}" class="btn btn-primary w-100">
-Book Now
-</a>
-
+<div class="d-grid gap-2 mt-auto">
+<form method="POST" action="/book/{{ v.id }}">
+<button type="submit" class="btn btn-primary w-100">Book Now</button>
+</form>
+<form method="POST" action="/rent/{{ v.id }}">
+<button type="submit" class="btn btn-outline-primary w-100">Rent Now</button>
+</form>
 </div>
-
 </div>
-
 </div>
-
+</div>
 {% endfor %}
-
 </div>
-
+{% endif %}
 {% endblock %}

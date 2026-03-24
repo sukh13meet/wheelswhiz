@@ -1,0 +1,34 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<h1 class="page-title">Edit Vehicle</h1>
+
+<div class="card shadow-sm">
+<div class="card-body">
+<form method="POST" class="row g-2 align-items-end">
+<div class="col-12 col-md-5">
+<label class="form-label small mb-1" for="editName">Name</label>
+<input type="text" class="form-control" name="name" id="editName" value="{{ vehicle.name }}" required>
+</div>
+<div class="col-12 col-sm-6 col-md-3">
+<label class="form-label small mb-1" for="editType">Type</label>
+<select class="form-select" name="type" id="editType" required>
+<option value="car" {% if vehicle.type == "car" %}selected{% endif %}>Car</option>
+<option value="bike" {% if vehicle.type == "bike" %}selected{% endif %}>Bike</option>
+</select>
+</div>
+<div class="col-12 col-sm-6 col-md-2">
+<label class="form-label small mb-1" for="editPrice">Price / day</label>
+<input type="number" class="form-control" name="price_per_day" id="editPrice" value="{{ vehicle.price_per_day }}" min="1" step="1" required>
+</div>
+<div class="col-12 col-md-2 d-grid">
+<button type="submit" class="btn btn-dark">Save</button>
+</div>
+</form>
+</div>
+</div>
+
+<p class="text-center mt-4">
+<a href="/admin/vehicles" class="btn btn-outline-light btn-sm">← Back to vehicles</a>
+</p>
+{% endblock %}
