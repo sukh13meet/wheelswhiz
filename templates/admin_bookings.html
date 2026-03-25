@@ -3,56 +3,80 @@
 {% block content %}
 <h1 class="page-title">Manage Bookings</h1>
 
-{% if not records %}
-<p class="empty-state text-white-50">No bookings yet.</p>
-{% else %}
-<div class="table-wrap">
-<div class="table-responsive">
-<table class="table table-hover table-bordered align-middle mb-0">
-<thead>
-<tr>
-<th scope="col">ID</th>
-<th scope="col">User</th>
-<th scope="col">Vehicle</th>
-<th scope="col">Service</th>
-<th scope="col">Status</th>
-<th scope="col">Date</th>
-<th scope="col">Update</th>
-</tr>
-</thead>
-<tbody>
-{% for item in records %}
-<tr>
-<td>{{ item.id }}</td>
-<td>{{ item.username }}</td>
-<td>{{ item.vehicle_name }}</td>
-<td><span class="text-capitalize">{{ item.booking_type }}</span></td>
-<td>
-<span class="badge rounded-pill text-capitalize
-{% if item.status == 'confirmed' %}text-bg-success
-{% elif item.status == 'pending' %}text-bg-warning text-dark
-{% elif item.status == 'completed' %}text-bg-info text-dark
-{% elif item.status == 'cancelled' %}text-bg-danger
-{% else %}text-bg-secondary{% endif %}">{{ item.status }}</span>
-</td>
-<td class="text-nowrap">{{ item.booking_date }}</td>
-<td style="min-width: 200px;">
-<form method="POST" class="d-flex flex-wrap gap-2 align-items-center admin-booking-form">
-<input type="hidden" name="booking_id" value="{{ item.id }}">
-<select name="status" class="form-select form-select-sm flex-grow-1" style="min-width: 8rem;">
-<option value="pending" {% if item.status == "pending" %}selected{% endif %}>Pending</option>
-<option value="confirmed" {% if item.status == "confirmed" %}selected{% endif %}>Confirmed</option>
-<option value="completed" {% if item.status == "completed" %}selected{% endif %}>Completed</option>
-<option value="cancelled" {% if item.status == "cancelled" %}selected{% endif %}>Cancelled</option>
-</select>
-<button type="submit" class="btn btn-sm btn-dark flex-shrink-0">Save</button>
+<form method="GET" class="row g-2 justify-content-end mb-3">
+  <div class="col-12 col-sm-6 col-md-4">
+    <select name="status" class="form-select">
+      <option value="" {% if not selected_status %}selected{% endif %}>All statuses</option>
+      <option value="pending" {% if selected_status == "pending" %}selected{% endif %}>Pending</option>
+      <option value="confirmed" {% if selected_status == "confirmed" %}selected{% endif %}>Confirmed</option>
+      <option value="completed" {% if selected_status == "completed" %}selected{% endif %}>Completed</option>
+      <option value="cancelled" {% if selected_status == "cancelled" %}selected{% endif %}>Cancelled</option>
+    </select>
+  </div>
+  <div class="col-12 col-sm-3 d-grid">
+    <button type="submit" class="btn btn-dark">Filter</button>
+  </div>
 </form>
-</td>
-</tr>
-{% endfor %}
-</tbody>
-</table>
-</div>
-</div>
+
+{% if not records %}
+  <p class="empty-state text-white-50">No bookings yet.</p>
+{% else %}
+  <div class="table-wrap">
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">ID</th>
+            <th scope="col">User</th>
+            <th scope="col">Vehicle</th>
+            <th scope="col">Service</th>
+            <th scope="col">Status</th>
+            <th scope="col">Start</th>
+            <th scope="col">End</th>
+            <th scope="col">Total</th>
+            <th scope="col">Update</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for item in records %}
+          <tr>
+            <td>{{ item.id }}</td>
+            <td>{{ item.username }}</td>
+            <td>{{ item.vehicle_name }}</td>
+            <td><span class="text-capitalize">{{ item.booking_type }}</span></td>
+            <td>
+              {% if item.status == 'confirmed' %}
+                <span class="badge rounded-pill text-bg-success text-capitalize">{{ item.status }}</span>
+              {% elif item.status == 'pending' %}
+                <span class="badge rounded-pill text-bg-warning text-dark text-capitalize">{{ item.status }}</span>
+              {% elif item.status == 'completed' %}
+                <span class="badge rounded-pill text-bg-info text-dark text-capitalize">{{ item.status }}</span>
+              {% elif item.status == 'cancelled' %}
+                <span class="badge rounded-pill text-bg-danger text-capitalize">{{ item.status }}</span>
+              {% else %}
+                <span class="badge rounded-pill text-bg-secondary text-capitalize">{{ item.status }}</span>
+              {% endif %}
+            </td>
+            <td class="text-nowrap">{{ item.start_datetime }}</td>
+            <td class="text-nowrap">{{ item.end_datetime }}</td>
+            <td class="text-nowrap">₹{{ item.total_amount }}</td>
+            <td style="min-width: 220px;">
+              <form method="POST" class="d-flex flex-wrap gap-2 align-items-center">
+                <input type="hidden" name="booking_id" value="{{ item.id }}">
+                <select name="status" class="form-select form-select-sm" style="min-width: 8rem;">
+                  <option value="pending" {% if item.status == "pending" %}selected{% endif %}>Pending</option>
+                  <option value="confirmed" {% if item.status == "confirmed" %}selected{% endif %}>Confirmed</option>
+                  <option value="completed" {% if item.status == "completed" %}selected{% endif %}>Completed</option>
+                  <option value="cancelled" {% if item.status == "cancelled" %}selected{% endif %}>Cancelled</option>
+                </select>
+                <button type="submit" class="btn btn-sm btn-dark flex-shrink-0">Save</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 {% endif %}
 {% endblock %}

@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+
+{% block content %}
+<div class="card shadow-sm mx-auto" style="max-width: 720px;">
+  <div class="card-body">
+    <h1 class="page-title mb-3">
+      {% if service_type == 'booking' %}Book Vehicle{% else %}Rent Vehicle{% endif %}
+    </h1>
+
+    <form method="POST"
+          action="{% if service_type == 'booking' %}/book/{{ vehicle_id }}{% else %}/rent/{{ vehicle_id }}{% endif %}">
+      <div class="row g-3 align-items-end">
+        <div class="col-12 col-md-3">
+          <label class="form-label small text-muted mb-1">Start date</label>
+          <input type="date" name="start_date" class="form-control" min="{{ min_date }}" required>
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label small text-muted mb-1">Start time</label>
+          <input type="time" name="start_time" class="form-control" required>
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label small text-muted mb-1">End date</label>
+          <input type="date" name="end_date" class="form-control" min="{{ min_date }}" required>
+        </div>
+        <div class="col-12 col-md-3">
+          <label class="form-label small text-muted mb-1">End time</label>
+          <input type="time" name="end_time" class="form-control" required>
+        </div>
+        <div class="col-12 d-grid d-md-flex gap-2 mt-1">
+          <button type="submit" class="btn btn-dark btn-lg">Submit</button>
+          <a href="/vehicles" class="btn btn-outline-light btn-lg">Back</a>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script>
+  (function () {
+    const startDate = document.querySelector('input[name="start_date"]');
+    const endDate = document.querySelector('input[name="end_date"]');
+    const startTime = document.querySelector('input[name="start_time"]');
+    const endTime = document.querySelector('input[name="end_time"]');
+    const minDate = "{{ min_date }}";
+    const minTime = "{{ min_time }}";
+
+    if (startDate && endDate) {
+      startDate.addEventListener("change", function () {
+        endDate.min = startDate.value || minDate;
+        if (endDate.value && endDate.value < endDate.min) {
+          endDate.value = endDate.min;
+        }
+      });
+    }
+
+    if (startDate && startTime) {
+      const applyTodayTimeGuard = function () {
+        if (startDate.value === minDate) {
+          startTime.min = minTime;
+        } else {
+          startTime.removeAttribute("min");
+        }
+      };
+      startDate.addEventListener("change", applyTodayTimeGuard);
+      applyTodayTimeGuard();
+    }
+
+    if (startDate && endDate && startTime && endTime) {
+      const syncEndTimeMin = function () {
+        if (startDate.value && endDate.value && startDate.value === endDate.value && startTime.value) {
+          endTime.min = startTime.value;
+        } else {
+          endTime.removeAttribute("min");
+        }
+      };
+      startDate.addEventListener("change", syncEndTimeMin);
+      endDate.addEventListener("change", syncEndTimeMin);
+      startTime.addEventListener("change", syncEndTimeMin);
+      syncEndTimeMin();
+    }
+  })();
+</script>
+{% endblock %}
+

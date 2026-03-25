@@ -54,7 +54,7 @@
 <td class="text-end">
 <div class="d-flex flex-wrap gap-2 justify-content-end">
 <a href="/admin/vehicles/edit/{{ vehicle.id }}" class="btn btn-sm btn-primary">Edit</a>
-<form method="POST" action="/admin/vehicles/delete/{{ vehicle.id }}" class="d-inline">
+<form method="POST" action="/admin/vehicles/delete/{{ vehicle.id }}" class="d-inline" onsubmit="return confirm('Delete this vehicle?');">
 <button type="submit" class="btn btn-sm btn-danger">Delete</button>
 </form>
 </div>

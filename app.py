@@ -1,8 +1,10 @@
+from datetime import datetime
 from functools import wraps
 
 from flask import Flask, render_template, request, redirect, session, flash
 from werkzeug.security import check_password_hash, generate_password_hash
 from db import get_db
+from services.booking_service import create_date_range_booking, parse_datetime_local
 
 app = Flask(__name__)
 app.secret_key = "wheelswhiz"
@@ -127,29 +129,107 @@ def vehicles():
     return render_template("vehicles.html", vehicles=data, selected_type=vehicle_type)
 
 
-def create_booking_entry(vehicle_id, booking_type):
-    user = session["user_id"]
-    db = get_db()
-    cursor = db.cursor()
+def _parse_booking_datetimes(form):
+    """
+    Accept either datetime-local fields or separate date/time fields.
+    Returns tuple(start_dt, end_dt).
+    """
+    start_value = form.get("start_datetime")
+    end_value = form.get("end_datetime")
 
-    sql = "INSERT INTO bookings(user_id,vehicle_id,booking_type,status) VALUES(%s,%s,%s,%s)"
-    cursor.execute(sql, (user, vehicle_id, booking_type, "pending"))
-    db.commit()
+    if start_value and end_value:
+        return parse_datetime_local(start_value), parse_datetime_local(end_value)
 
-    flash(f"{booking_type.title()} request submitted successfully.", "success")
-    return redirect("/bookings")
+    start_date = form.get("start_date")
+    start_time = form.get("start_time")
+    end_date = form.get("end_date")
+    end_time = form.get("end_time")
+
+    if not all([start_date, start_time, end_date, end_time]):
+        raise ValueError("Please select start and end date/time.")
+
+    return (
+        parse_datetime_local(f"{start_date} {start_time}"),
+        parse_datetime_local(f"{end_date} {end_time}"),
+    )
 
 
-@app.route("/book/<int:vehicle_id>", methods=["POST"])
+@app.route("/book/<int:vehicle_id>", methods=["GET", "POST"])
 @login_required
 def book(vehicle_id):
-    return create_booking_entry(vehicle_id, "booking")
+    if request.method == "GET":
+        now_value = datetime.now()
+        return render_template(
+            "booking_form.html",
+            service_type="booking",
+            vehicle_id=vehicle_id,
+            min_date=now_value.strftime("%Y-%m-%d"),
+            min_time=now_value.strftime("%H:%M"),
+        )
+
+    try:
+        start_dt, end_dt = _parse_booking_datetimes(request.form)
+    except ValueError:
+        flash("Please select valid start and end date/time.", "danger")
+        return redirect(f"/book/{vehicle_id}")
+
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+
+    try:
+        create_date_range_booking(
+            cursor=cursor,
+            user_id=session["user_id"],
+            vehicle_id=vehicle_id,
+            booking_type="booking",
+            start_dt=start_dt,
+            end_dt=end_dt,
+        )
+        db.commit()
+        flash("Booking request submitted successfully.", "success")
+        return redirect("/bookings")
+    except ValueError as e:
+        flash(str(e), "warning")
+        return redirect(f"/book/{vehicle_id}")
 
 
-@app.route("/rent/<int:vehicle_id>", methods=["POST"])
+@app.route("/rent/<int:vehicle_id>", methods=["GET", "POST"])
 @login_required
 def rent(vehicle_id):
-    return create_booking_entry(vehicle_id, "rental")
+    if request.method == "GET":
+        now_value = datetime.now()
+        return render_template(
+            "booking_form.html",
+            service_type="rental",
+            vehicle_id=vehicle_id,
+            min_date=now_value.strftime("%Y-%m-%d"),
+            min_time=now_value.strftime("%H:%M"),
+        )
+
+    try:
+        start_dt, end_dt = _parse_booking_datetimes(request.form)
+    except ValueError:
+        flash("Please select valid start and end date/time.", "danger")
+        return redirect(f"/rent/{vehicle_id}")
+
+    db = get_db()
+    cursor = db.cursor(dictionary=True)
+
+    try:
+        create_date_range_booking(
+            cursor=cursor,
+            user_id=session["user_id"],
+            vehicle_id=vehicle_id,
+            booking_type="rental",
+            start_dt=start_dt,
+            end_dt=end_dt,
+        )
+        db.commit()
+        flash("Rental request submitted successfully.", "success")
+        return redirect("/bookings")
+    except ValueError as e:
+        flash(str(e), "warning")
+        return redirect(f"/rent/{vehicle_id}")
 
 
 @app.route("/bookings")
@@ -160,11 +240,19 @@ def bookings():
     cursor = db.cursor(dictionary=True)
 
     query = """
-    SELECT vehicles.name, vehicles.type, bookings.booking_type, bookings.status, bookings.booking_date
+    SELECT
+        vehicles.name,
+        vehicles.type,
+        bookings.booking_type,
+        bookings.status,
+        bookings.start_datetime,
+        bookings.end_datetime,
+        bookings.total_amount,
+        bookings.booking_date
     FROM bookings
     JOIN vehicles ON vehicles.id = bookings.vehicle_id
     WHERE bookings.user_id=%s
-    ORDER BY bookings.booking_date DESC
+    ORDER BY bookings.start_datetime DESC
     """
 
     cursor.execute(query, (user,))
@@ -285,19 +373,38 @@ def admin_bookings():
         flash("Booking status updated.", "success")
         return redirect("/admin/bookings")
 
+    status_filter = request.args.get("status")
+    valid_statuses = {"pending", "confirmed", "completed", "cancelled"}
+    status_clause = ""
+    params = []
+    if status_filter in valid_statuses:
+        status_clause = " AND bookings.status=%s "
+        params.append(status_filter)
+
     cursor = db.cursor(dictionary=True)
     cursor.execute(
-        """
-        SELECT bookings.id, users.username, vehicles.name AS vehicle_name,
-               bookings.booking_type, bookings.status, bookings.booking_date
+        f"""
+        SELECT
+            bookings.id,
+            users.username,
+            vehicles.name AS vehicle_name,
+            bookings.booking_type,
+            bookings.status,
+            bookings.start_datetime,
+            bookings.end_datetime,
+            bookings.total_amount,
+            bookings.booking_date
         FROM bookings
         JOIN users ON users.id = bookings.user_id
         JOIN vehicles ON vehicles.id = bookings.vehicle_id
-        ORDER BY bookings.booking_date DESC
-        """
+        WHERE 1=1
+        {status_clause}
+        ORDER BY bookings.start_datetime DESC
+        """,
+        tuple(params),
     )
     records = cursor.fetchall()
-    return render_template("admin_bookings.html", records=records)
+    return render_template("admin_bookings.html", records=records, selected_status=status_filter)
 
 
 @app.route("/logout")

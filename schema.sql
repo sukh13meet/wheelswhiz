@@ -23,10 +23,15 @@ CREATE TABLE IF NOT EXISTS bookings (
     vehicle_id INT NOT NULL,
     booking_type ENUM('booking', 'rental') NOT NULL DEFAULT 'booking',
     status ENUM('pending', 'confirmed', 'completed', 'cancelled') NOT NULL DEFAULT 'pending',
+    start_datetime DATETIME NOT NULL,
+    end_datetime DATETIME NOT NULL,
+    total_amount DECIMAL(10,2) NOT NULL,
     booking_date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
     FOREIGN KEY (vehicle_id) REFERENCES vehicles(id) ON DELETE CASCADE
 );
+
+CREATE INDEX idx_bookings_vehicle_start ON bookings(vehicle_id, start_datetime);
 
 -- Sample vehicles (matches gallery names in templates/vehicles.html)
 INSERT INTO vehicles (name, type, price_per_day) VALUES

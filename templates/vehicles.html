@@ -38,12 +38,8 @@ No image
 <strong class="text-dark">₹{{ v.price_per_day }}</strong> / day
 </p>
 <div class="d-grid gap-2 mt-auto">
-<form method="POST" action="/book/{{ v.id }}">
-<button type="submit" class="btn btn-primary w-100">Book Now</button>
-</form>
-<form method="POST" action="/rent/{{ v.id }}">
-<button type="submit" class="btn btn-outline-primary w-100">Rent Now</button>
-</form>
+<a href="/book/{{ v.id }}" class="btn btn-primary w-100">Book Now</a>
+<a href="/rent/{{ v.id }}" class="btn btn-outline-primary w-100">Rent Now</a>
 </div>
 </div>
 </div>

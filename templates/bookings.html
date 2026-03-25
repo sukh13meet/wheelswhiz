@@ -4,43 +4,52 @@
 <h1 class="page-title">My Bookings</h1>
 
 {% if not bookings %}
-<div class="empty-state card p-4 mx-auto" style="max-width: 28rem; background: rgba(255,255,255,0.12);">
-<p class="mb-2">You have no bookings yet.</p>
-<a href="/vehicles" class="btn btn-primary btn-sm">Browse vehicles</a>
-</div>
+  <div class="empty-state card p-4 mx-auto" style="max-width: 28rem; background: rgba(255,255,255,0.12);">
+    <p class="mb-2">You have no bookings yet.</p>
+    <a href="/vehicles" class="btn btn-primary btn-sm">Browse vehicles</a>
+  </div>
 {% else %}
-<div class="table-wrap">
-<div class="table-responsive">
-<table class="table table-hover table-bordered align-middle mb-0">
-<thead>
-<tr>
-<th scope="col">Vehicle</th>
-<th scope="col">Type</th>
-<th scope="col">Service</th>
-<th scope="col">Status</th>
-<th scope="col">Date</th>
-</tr>
-</thead>
-<tbody>
-{% for b in bookings %}
-<tr>
-<td>{{ b.name }}</td>
-<td><span class="text-capitalize">{{ b.type }}</span></td>
-<td><span class="text-capitalize">{{ b.booking_type }}</span></td>
-<td>
-<span class="badge rounded-pill text-capitalize
-{% if b.status == 'confirmed' %}text-bg-success
-{% elif b.status == 'pending' %}text-bg-warning text-dark
-{% elif b.status == 'completed' %}text-bg-info text-dark
-{% elif b.status == 'cancelled' %}text-bg-danger
-{% else %}text-bg-secondary{% endif %}">{{ b.status }}</span>
-</td>
-<td>{{ b.booking_date }}</td>
-</tr>
-{% endfor %}
-</tbody>
-</table>
-</div>
-</div>
+  <div class="table-wrap">
+    <div class="table-responsive">
+      <table class="table table-hover table-bordered align-middle mb-0">
+        <thead>
+          <tr>
+            <th scope="col">Vehicle</th>
+            <th scope="col">Type</th>
+            <th scope="col">Service</th>
+            <th scope="col">Status</th>
+            <th scope="col">Start</th>
+            <th scope="col">End</th>
+            <th scope="col">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for b in bookings %}
+          <tr>
+            <td>{{ b.name }}</td>
+            <td><span class="text-capitalize">{{ b.type }}</span></td>
+            <td><span class="text-capitalize">{{ b.booking_type }}</span></td>
+            <td>
+              {% if b.status == 'confirmed' %}
+                <span class="badge rounded-pill text-bg-success text-capitalize">{{ b.status }}</span>
+              {% elif b.status == 'pending' %}
+                <span class="badge rounded-pill text-bg-warning text-dark text-capitalize">{{ b.status }}</span>
+              {% elif b.status == 'completed' %}
+                <span class="badge rounded-pill text-bg-info text-dark text-capitalize">{{ b.status }}</span>
+              {% elif b.status == 'cancelled' %}
+                <span class="badge rounded-pill text-bg-danger text-capitalize">{{ b.status }}</span>
+              {% else %}
+                <span class="badge rounded-pill text-bg-secondary text-capitalize">{{ b.status }}</span>
+              {% endif %}
+            </td>
+            <td class="text-nowrap">{{ b.start_datetime }}</td>
+            <td class="text-nowrap">{{ b.end_datetime }}</td>
+            <td class="text-nowrap">₹{{ b.total_amount }}</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
 {% endif %}
 {% endblock %}
